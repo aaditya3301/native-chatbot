@@ -1,117 +1,181 @@
 # Offline NCERT RAG Chatbot
 
-A high-performance, privacy-centric mobile application designed to provide offline AI assistance for NCERT Maths & Science (Classes 6-8). Built with React Native, this project leverages on-device Large Language Models (LLMs) and Retrieval-Augmented Generation (RAG) to deliver accurate, context-aware answers without requiring an internet connection.
+A privacy-focused mobile chatbot for **NCERT Maths and Science, Classes 6–8**.
 
-## 🚀 Features
+The application runs completely offline using an on-device LLM and Retrieval-Augmented Generation (RAG). Questions are matched against indexed NCERT textbook content, and answers are generated locally without sending user data to external servers.
 
-- **100% Offline Capability:** Performs all inference locally on the device. No data leaves the phone.
-- **On-Device RAG:** Retrieves relevant context from indexed NCERT textbooks using vector embeddings before answering.
-- **Optimized AI Models:**
-  - **LLM:** Qwen2.5-0.5B-Instruct (Quantized GGUF) for efficient text generation.
-  - **Embeddings:** all-MiniLM-L6-v2 (ONNX) for semantic search.
-- **Custom Tokenization:** Implements a lightweight WordPiece tokenizer in TypeScript for the embedding model.
-- **Cross-Platform Architecture:** Built on React Native, currently optimized for Android.
+## Features
 
-## 🛠️ Tech Stack
+* Fully offline inference
+* On-device RAG pipeline
+* NCERT Maths and Science support
+* Semantic search using vector embeddings
+* Quantized LLM for mobile devices
+* Local document storage
+* Android-optimized React Native application
 
-- **Frontend:** React Native (0.82+), TypeScript
-- **LLM Inference:** `llama.rn` (Bindings for llama.cpp)
-- **Vector Embeddings:** `onnxruntime-react-native`
-- **Preprocessing Pipeline:** Python, LangChain, FAISS (for initial data chunking)
-- **Build System:** Gradle 8.13 (Android)
+## Tech Stack
 
-## 📂 Project Structure
+* **Mobile App:** React Native, TypeScript
+* **LLM Inference:** `llama.rn` with `llama.cpp`
+* **LLM:** Qwen2.5-0.5B-Instruct GGUF
+* **Embeddings:** all-MiniLM-L6-v2 ONNX
+* **Vector Runtime:** `onnxruntime-react-native`
+* **Tokenizer:** Custom WordPiece tokenizer in TypeScript
+* **Preprocessing:** Python, LangChain, FAISS
+* **Android Build:** Gradle, NDK, CMake
 
+## How It Works
+
+```text
+User Question
+      ↓
+Generate Query Embedding
+      ↓
+Search Indexed NCERT Content
+      ↓
+Retrieve Relevant Text Chunks
+      ↓
+Send Context to Local LLM
+      ↓
+Generate Offline Answer
 ```
+
+## Project Structure
+
+```text
 offline-cb/
-├── app/                        # React Native Application
-│   ├── android/                # Android native code & build config
-│   │   └── app/src/main/assets # CRITICAL: Stores models (.gguf, .onnx) and data (.json)
+├── app/
+│   ├── android/
+│   │   └── app/src/main/assets/
 │   ├── src/
-│   │   ├── services/           # ChatService.ts (RAG logic, Inference)
-│   │   └── App.tsx             # UI Components
+│   │   ├── services/
+│   │   │   └── ChatService.ts
+│   │   └── App.tsx
 │   └── package.json
-├── preprocessing/              # Python scripts for data preparation
-│   ├── preprocess_and_index.py # Converts PDFs to JSON/Embeddings
+├── preprocessing/
+│   ├── preprocess_and_index.py
 │   └── requirements.txt
-├── books/                      # Raw PDF Data (NCERT Textbooks)
+├── books/
 └── README.md
 ```
 
-## ⚙️ Setup & Installation
+## Prerequisites
 
-### 1. Prerequisites
-- **Node.js** (v18+) & **npm**
-- **Python** (v3.10+)
-- **Android Studio** (with Android SDK, NDK, and CMake)
-- **Java JDK 17**
+* Node.js 18+
+* Python 3.10+
+* Java JDK 17
+* Android Studio
+* Android SDK, NDK, and CMake
+* Android device with USB debugging enabled
 
-### 2. Data Preprocessing (Python)
-Before building the app, you must convert your PDF textbooks into a format the app can understand.
+## Setup
 
-1.  Place your NCERT PDF files in the `books/` directory.
-2.  Install Python dependencies:
-    ```bash
-    cd preprocessing
-    pip install -r requirements.txt
-    ```
-3.  Run the indexer script:
-    ```bash
-    python preprocess_and_index.py
-    ```
-    *This generates `app_data.json` containing text chunks and pre-computed embeddings.*
+### 1. Preprocess NCERT Books
 
-### 3. Model Acquisition
-You need to download the specific AI models required for the app.
+Place the NCERT PDF files inside:
 
-1.  **LLM (Text Generation):**
-    - Download **Qwen2.5-0.5B-Instruct-GGUF** (specifically the `q4_k_m.gguf` quantization).
-    - Rename it to `qwen2.5-0.5b-instruct-q4_k_m.gguf`.
-2.  **Embedding Model (Vector Search):**
-    - Download **all-MiniLM-L6-v2** in ONNX format.
-    - Ensure you also have the `vocab.txt` for the tokenizer.
-    - Rename the model to `model.onnx`.
+```text
+books/
+```
 
-### 4. Asset Placement
-Move the generated data and downloaded models to the Android assets folder so they are bundled with the APK.
+Install preprocessing dependencies:
 
-**Destination:** `app/android/app/src/main/assets/`
+```bash
+cd preprocessing
+pip install -r requirements.txt
+```
 
-- `qwen2.5-0.5b-instruct-q4_k_m.gguf`
-- `model.onnx`
-- `vocab.txt`
-- `indices/app_data.json` (Generated from Step 2)
+Generate text chunks and embeddings:
 
-### 5. Building the App
-1.  Navigate to the app directory:
-    ```bash
-    cd app
-    ```
-2.  Install Node dependencies:
-    ```bash
-    npm install
-    ```
-3.  Run on Android Device:
-    *Ensure your Android device is connected via USB with USB Debugging enabled.*
-    ```bash
-    npx react-native run-android
-    ```
+```bash
+python preprocess_and_index.py
+```
 
-## 📱 Usage
+This generates:
 
-1.  Launch the **NCERT Chatbot** app on your device.
-2.  Wait for the initialization (loading models into memory).
-3.  Type a question related to Class 6-8 Maths or Science (e.g., *"What is photosynthesis?"*).
-4.  The app will:
-    - Convert your question to a vector.
-    - Find the most relevant paragraphs from the textbooks.
-    - Generate a concise answer using the LLM.
+```text
+app_data.json
+```
 
-## 🔧 Troubleshooting
+### 2. Download Models
 
-- **Build Failed (Out of Storage):** The models are large (~600MB). Ensure your Android device has at least 2GB of free space.
-- **Gradle Errors:** Run `cd android && ./gradlew clean` to reset the build cache.
-- **Slow Inference:** Performance depends on the device's RAM and CPU. The 0.5B model is optimized for mid-range devices.
+Required files:
 
-## 📄 License
-[MIT License](LICENSE)
+```text
+qwen2.5-0.5b-instruct-q4_k_m.gguf
+model.onnx
+vocab.txt
+```
+
+Recommended models:
+
+* **LLM:** Qwen2.5-0.5B-Instruct Q4_K_M GGUF
+* **Embedding Model:** all-MiniLM-L6-v2 ONNX
+
+### 3. Add Android Assets
+
+Place all models and indexed data inside:
+
+```text
+app/android/app/src/main/assets/
+```
+
+Expected structure:
+
+```text
+assets/
+├── qwen2.5-0.5b-instruct-q4_k_m.gguf
+├── model.onnx
+├── vocab.txt
+└── indices/
+    └── app_data.json
+```
+
+### 4. Run the Application
+
+```bash
+cd app
+npm install
+npx react-native run-android
+```
+
+## Usage
+
+1. Launch the application.
+2. Wait for the local models to initialize.
+3. Ask a Maths or Science question.
+4. The app retrieves relevant NCERT content and generates an answer locally.
+
+Example:
+
+```text
+What is photosynthesis?
+```
+
+## Troubleshooting
+
+### Clean Android Build
+
+```bash
+cd app/android
+./gradlew clean
+```
+
+On Windows:
+
+```bash
+gradlew.bat clean
+```
+
+### Slow Inference
+
+Performance depends on the device CPU and RAM. The 0.5B quantized model is designed for mid-range Android devices.
+
+### Storage Issues
+
+The bundled models can require several hundred megabytes. Keep at least 2 GB of free storage available during installation and build.
+
+## License
+
+Licensed under the MIT License.
